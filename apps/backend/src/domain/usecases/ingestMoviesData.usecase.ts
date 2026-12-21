@@ -1,36 +1,15 @@
-import type { MovieRepository } from '../connection.ts';
-import type { CsvParser } from '../parseCsvMovies.ts';
+import type { MovieCounts, MovieRepository, MovieSource } from '../movie.ts';
 
-type MovieData = [number, string, string, string];
-type MovieDto = {
-  title: string;
-  producers: string[];
-  studios: string[];
-  winner: boolean;
+export type IngestMoviesDataUseCase = {
+  execute: () => Promise<MovieCounts>;
 };
 
-const headers = ['year', 'title', 'studios', 'producers', 'winners'];
-
-type UseCase = {
-  execute: () => Promise<void>;
-};
-
-export const loadMoviesFromCsvUseCase = (
+export const ingestMoviesDataUseCase = (
   movieRepository: MovieRepository,
-  csvParser: CsvParser,
-) => {
-  return {
-    execute: async function () {
-      const movies = await csvParser.parse();
-      for await (const movie of movies) {
-        movieRepository.saveOne(movie);
-      }
-      const findAll = movieRepository.findAll();
-      const findAllProducers = movieRepository.findAllProducers();
-      const findlAllStudios = movieRepository.findAllStudios();
-      console.log('Movies size:', findAll.length);
-      console.log('Producers size:', findAllProducers.length);
-      console.log('Studios size:', findlAllStudios.length);
-    },
-  };
-};
+  movieSource: MovieSource,
+): IngestMoviesDataUseCase => ({
+  execute: async () => {
+    movieRepository.saveMany(await movieSource.readAll());
+    return movieRepository.count();
+  },
+});
