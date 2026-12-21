@@ -21,7 +21,10 @@ export async function buildApp(): Promise<Express> {
 
   const counts = await ingestMoviesDataUseCase(
     movieRepository,
-    csvMovieSource(env.MOVIES_CSV_PATH),
+    csvMovieSource({
+      filePath: env.MOVIES_CSV_PATH,
+      logger: logger.child({ module: 'csv' }),
+    }),
   ).execute();
   logger.info(counts, 'movies.imported');
 

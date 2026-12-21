@@ -1,3 +1,4 @@
+import type { Logger } from 'pino';
 import { z } from 'zod';
 import type { Movie, MovieSource } from '../../domain/movie.ts';
 import { csvParser } from './csvParser.ts';
@@ -18,15 +19,37 @@ const movieRecordSchema = z.object({
   winner: z.string().transform((value) => value.trim().toLowerCase() === 'yes'),
 });
 
+const REQUIRED_COLUMNS = movieRecordSchema.keyof().options;
+
+const csvHeadersSchema = z.array(z.string()).check((ctx) => {
+  const missing = REQUIRED_COLUMNS.filter((column) => !ctx.value.includes(column));
+  if (missing.length > 0) {
+    ctx.issues.push({
+      code: 'custom',
+      message: `Missing CSV columns: ${missing.join(', ')}`,
+      input: ctx.value,
+    });
+  }
+});
+
+const validateHeaders = (headers: string[]): void => {
+  csvHeadersSchema.parse(headers);
+};
+
 const toRecord = (headers: string[], values: string[]): Movie =>
   movieRecordSchema.parse(
     Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])),
   );
 
-export const csvMovieSource = (filePath?: string): MovieSource => ({
+export type CsvMovieSourceOptions = {
+  filePath: string;
+  logger: Logger;
+};
+
+export const csvMovieSource = (options: CsvMovieSourceOptions): MovieSource => ({
   readAll: async () => {
     const movies: Movie[] = [];
-    for await (const movie of csvParser(filePath).parse(toRecord)) {
+    for await (const movie of csvParser(options).parse({ validateHeaders, toRecord })) {
       movies.push(movie);
     }
     return movies;
