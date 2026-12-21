@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { StatusCodes } from 'http-status-codes';
 import type { GetProducerWinnerIntervalUseCase } from '../../../domain/usecases/getProducerWinnerInterval.usecase.ts';
 
 export type MovieRoutesDeps = {
@@ -9,7 +10,7 @@ export const movieRoutes = ({ getProducerWinnerInterval }: MovieRoutesDeps): Rou
   const router = Router();
 
   router.get('/maxMinWinIntervalForProducers', (_req, res) => {
-    res.status(200).json(getProducerWinnerInterval.execute());
+    res.status(StatusCodes.OK).json(getProducerWinnerInterval.execute());
   });
 
   return router;
