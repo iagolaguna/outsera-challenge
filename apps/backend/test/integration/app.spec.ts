@@ -3,12 +3,13 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../main/app.ts';
 
-const OFFICIAL_CSV = path.resolve(import.meta.dirname, '../../data/movielist.csv');
 const fixture = (name: string): string => path.resolve(import.meta.dirname, '../fixtures', name);
+
+const FULL_CSV = fixture('movielist.csv');
 
 describe('app', () => {
   it('responds 404 for an unknown route', async () => {
-    vi.stubEnv('MOVIES_CSV_PATH', OFFICIAL_CSV);
+    vi.stubEnv('MOVIES_CSV_PATH', FULL_CSV);
     const app = await buildApp();
 
     const response = await request(app).get('/unkown-route');
@@ -17,7 +18,7 @@ describe('app', () => {
   });
 
   it('returns the producers with the min and max interval between wins', async () => {
-    vi.stubEnv('MOVIES_CSV_PATH', OFFICIAL_CSV);
+    vi.stubEnv('MOVIES_CSV_PATH', FULL_CSV);
     const app = await buildApp();
 
     const response = await request(app).get('/api/movies/maxMinWinIntervalForProducers');
