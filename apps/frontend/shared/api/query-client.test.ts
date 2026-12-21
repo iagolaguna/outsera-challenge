@@ -5,14 +5,14 @@ import { movieKeys } from './query-keys';
 
 describe('shouldRetry', () => {
   it('never retries client errors', () => {
-    expect(shouldRetry(0, new ApiError(400, 'Bad Request'))).toBe(false);
-    expect(shouldRetry(0, new ApiError(404, 'Not Found'))).toBe(false);
+    expect(shouldRetry(0, new ApiError(400))).toBe(false);
+    expect(shouldRetry(0, new ApiError(404))).toBe(false);
   });
 
   it(`retries server and network errors up to ${MAX_RETRIES} times`, () => {
-    expect(shouldRetry(0, new ApiError(500, 'Server Error'))).toBe(true);
+    expect(shouldRetry(0, new ApiError(500))).toBe(true);
     expect(shouldRetry(1, new TypeError('Failed to fetch'))).toBe(true);
-    expect(shouldRetry(MAX_RETRIES, new ApiError(503, 'Unavailable'))).toBe(false);
+    expect(shouldRetry(MAX_RETRIES, new ApiError(503))).toBe(false);
   });
 });
 

@@ -6,7 +6,7 @@ import type {
   WinnersByYearResponse,
   YearsWithMultipleWinnersResponse,
 } from './api-types';
-import { getJson, type QueryParams } from './http-client';
+import { client, type QueryParams } from './http-client';
 
 export type WinnerFilter = 'all' | 'yes' | 'no';
 
@@ -33,28 +33,28 @@ export function toMoviesParams(query: MoviesQuery): QueryParams {
 }
 
 export function fetchMovies(query: MoviesQuery, signal?: AbortSignal): Promise<Page<Movie>> {
-  return getJson('movies', toMoviesParams(query), signal);
+  return client.get('movies', toMoviesParams(query), signal);
 }
 
 export function fetchYearsWithMultipleWinners(
   signal?: AbortSignal,
 ): Promise<YearsWithMultipleWinnersResponse> {
-  return getJson('movies/yearsWithMultipleWinners', {}, signal);
+  return client.get('movies/yearsWithMultipleWinners', {}, signal);
 }
 
 export function fetchStudiosWithWinCount(
   signal?: AbortSignal,
 ): Promise<StudiosWithWinCountResponse> {
-  return getJson('movies/studiosWithWinCount', {}, signal);
+  return client.get('movies/studiosWithWinCount', {}, signal);
 }
 
 export function fetchProducerIntervals(signal?: AbortSignal): Promise<ProducerIntervalsResponse> {
-  return getJson('movies/maxMinWinIntervalForProducers', {}, signal);
+  return client.get('movies/maxMinWinIntervalForProducers', {}, signal);
 }
 
 export function fetchWinnersByYear(
   year: number,
   signal?: AbortSignal,
 ): Promise<WinnersByYearResponse> {
-  return getJson('movies/winnersByYear', { year }, signal);
+  return client.get('movies/winnersByYear', { year }, signal);
 }

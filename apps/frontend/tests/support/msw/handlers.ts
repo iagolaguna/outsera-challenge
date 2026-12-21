@@ -1,5 +1,4 @@
 import { HttpResponse, http } from 'msw';
-import type { ProblemDetails } from '@/shared/api/api-types';
 import { API_BASE_URL } from '@/shared/api/http-client';
 import {
   PRODUCER_INTERVALS,
@@ -50,22 +49,7 @@ export const handlers = [
   }),
 ];
 
-export function problemResponse(
-  status: number,
-  title: string,
-  detail?: string,
-): HttpResponse<ProblemDetails> {
-  const problem: ProblemDetails = {
-    type: 'about:blank',
-    title,
-    status,
-    ...(detail === undefined ? {} : { detail }),
-  };
-  return HttpResponse.json(problem, {
-    status,
-    headers: { 'content-type': 'application/problem+json' },
-  });
-}
+export const errorResponse = (status: number): HttpResponse<null> =>
+  new HttpResponse(null, { status });
 
-export const serverError = (): HttpResponse<ProblemDetails> =>
-  problemResponse(500, 'Internal Server Error', 'Unexpected error');
+export const serverError = (): HttpResponse<null> => errorResponse(500);

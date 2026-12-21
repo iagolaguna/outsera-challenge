@@ -37,7 +37,7 @@ describe('QueryContainer', () => {
     renderWithClient(
       <TestQueryComponent
         queryFn={async () => {
-          throw new ApiError(503, 'Unavailable');
+          throw new ApiError(503);
         }}
       />,
     );

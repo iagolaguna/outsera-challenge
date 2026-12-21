@@ -1,4 +1,4 @@
-import { ApiError, isProblemDetails } from './api-error';
+import { ApiError } from './api-error';
 
 export const API_BASE_URL = 'https://challenge.outsera.tech/api';
 
@@ -14,29 +14,18 @@ export function buildUrl(path: string, params: QueryParams = {}): string {
   return url.toString();
 }
 
-async function readErrorBody(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
-
-export async function getJson<T>(
+async function getJson<T>(
   path: string,
   params: QueryParams = {},
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(buildUrl(path, params), {
-    headers: { accept: 'application/json' },
-    ...(signal ? { signal } : {}),
-  });
+  const response = await fetch(buildUrl(path, params), { signal: signal ?? null });
 
-  if (!response.ok) {
-    const body = await readErrorBody(response);
-    const problem = isProblemDetails(body) ? body : null;
-    throw new ApiError(response.status, problem?.title ?? response.statusText, problem);
-  }
+  if (!response.ok) throw new ApiError(response.status);
 
   return (await response.json()) as T;
 }
+
+export const client = {
+  get: getJson,
+};

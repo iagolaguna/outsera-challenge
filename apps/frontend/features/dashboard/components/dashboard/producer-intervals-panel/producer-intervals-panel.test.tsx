@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { PRODUCER_INTERVALS } from '@/tests/support/fixtures/movies';
-import { endpoints, problemResponse } from '@/tests/support/msw/handlers';
+import { endpoints, errorResponse } from '@/tests/support/msw/handlers';
 import { server } from '@/tests/support/msw/server';
 import { renderWithClient } from '@/tests/support/render';
 import { ProducerIntervalsPanel } from './producer-intervals-panel';
@@ -56,14 +56,12 @@ describe('ProducerIntervalsPanel', () => {
     expect(await screen.findAllByText('No producer won more than once.')).toHaveLength(2);
   });
 
-  it('shows the problem detail for client errors', async () => {
-    server.use(
-      http.get(endpoints.producerIntervals, () =>
-        problemResponse(404, 'Not Found', 'Route not found'),
-      ),
-    );
+  it('shows a generic message for client errors', async () => {
+    server.use(http.get(endpoints.producerIntervals, () => errorResponse(404)));
     renderWithClient(<ProducerIntervalsPanel />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Route not found');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The request could not be completed.',
+    );
   });
 });
