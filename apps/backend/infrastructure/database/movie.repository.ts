@@ -1,6 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { Movie, MovieRepository, ProducerIntervalRow } from '../../domain/movie.ts';
 import {
+  COUNT_MOVIES,
+  COUNT_PRODUCERS,
+  COUNT_STUDIOS,
   FIND_PRODUCER_WIN_INTERVALS,
   INSERT_MOVIE,
   LINK_MOVIE_PRODUCER,
@@ -24,9 +27,9 @@ const prepare = (db: DatabaseSync) => ({
   linkProducer: db.prepare(LINK_MOVIE_PRODUCER),
   linkStudio: db.prepare(LINK_MOVIE_STUDIO),
   findProducerWinIntervals: db.prepare(FIND_PRODUCER_WIN_INTERVALS),
-  countMovies: db.prepare('SELECT COUNT(*) AS total FROM movies'),
-  countProducers: db.prepare('SELECT COUNT(*) AS total FROM producers'),
-  countStudios: db.prepare('SELECT COUNT(*) AS total FROM studios'),
+  countMovies: db.prepare(COUNT_MOVIES),
+  countProducers: db.prepare(COUNT_PRODUCERS),
+  countStudios: db.prepare(COUNT_STUDIOS),
 });
 
 export function createMovieRepository(db: DatabaseSync): MovieRepository {

@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 
-export const DEFAULT_CSV_PATH = path.resolve(import.meta.dirname, '../../../data/movielist.csv');
+export const DEFAULT_CSV_PATH = path.resolve(import.meta.dirname, '../../data/movielist.csv');
 
 const CSV_SEPARATOR = ';';
 

@@ -48,3 +48,7 @@ export const LINK_MOVIE_PRODUCER =
 
 export const LINK_MOVIE_STUDIO =
   'INSERT OR IGNORE INTO movie_studios (movie_id, studio_id) VALUES (?, ?)';
+
+export const COUNT_MOVIES = 'SELECT COUNT(*) AS total FROM movies';
+export const COUNT_PRODUCERS = 'SELECT COUNT(*) AS total FROM producers';
+export const COUNT_STUDIOS = 'SELECT COUNT(*) AS total FROM studios';

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { buildApp } from '../../src/main/app.ts';
+import { buildApp } from '../../main/app.ts';
 
 const OFFICIAL_CSV = path.resolve(import.meta.dirname, '../../data/movielist.csv');
 const fixture = (name: string): string => path.resolve(import.meta.dirname, '../fixtures', name);
