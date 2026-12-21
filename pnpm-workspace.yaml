@@ -1,5 +1,7 @@
 packages:
   - apps/*
-  - packages/*
 allowBuilds:
   esbuild: true
+  '@swc/core': false
+  sharp: false
+  unrs-resolver: false
